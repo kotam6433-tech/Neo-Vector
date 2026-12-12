@@ -5,8 +5,11 @@
 #include <elf/elf_image.h>
 #include <elf/symbol_cache.h>
 #include <jni/jni_bridge.h>
+#include <fcntl.h>
 #include <sys/system_properties.h>
 #include <unistd.h>
+
+#include <string>
 
 #include <zygisk.hpp>
 
@@ -135,6 +138,56 @@ private:
     bool is_manager_app_ = false;
 };
 
+
+// --- Package Exclusion (Neo-Vector) ---
+// Processes whose package is listed here must receive zero Vector injection:
+// some apps (e.g. Brawl Stars) detect the traces left by the daemon binder
+// rendezvous and terminate themselves, and no hiding module can undo that.
+// The check runs at the very top of preAppSpecialize, before the IPC bridge
+// is initialized, so an excluded process never contacts the daemon and the
+// module library is dlclosed again in postAppSpecialize.
+//
+// Additional packages can be excluded without rebuilding by listing them,
+// one per line, in exclude.txt in the module directory
+// (/data/adb/modules/zygisk_vector/exclude.txt). Lines starting with '#'
+// and blank lines are ignored. Matching is against the package part of the
+// process name, so "com.example.app" also covers "com.example.app:remote".
+constexpr const char *kExcludedPackages[] = {
+    "com.supercell.brawlstars",
+};
+
+bool IsExcludedProcess(zygisk::Api *api, const std::string &nice_name) {
+    const std::string package = nice_name.substr(0, nice_name.find(':'));
+    for (const char *excluded : kExcludedPackages) {
+        if (package == excluded) return true;
+    }
+    if (!api) return false;
+    const int dir_fd = api->getModuleDir();
+    if (dir_fd < 0) return false;
+    const int fd = openat(dir_fd, "exclude.txt", O_RDONLY | O_CLOEXEC);
+    close(dir_fd);
+    if (fd < 0) return false;
+    std::string contents;
+    char buffer[1024];
+    ssize_t read_size;
+    while ((read_size = read(fd, buffer, sizeof(buffer))) > 0) {
+        contents.append(buffer, static_cast<size_t>(read_size));
+        if (contents.size() > 65536) break;
+    }
+    close(fd);
+    size_t pos = 0;
+    while (pos < contents.size()) {
+        const size_t end = contents.find('\n', pos);
+        std::string line = contents.substr(pos, end == std::string::npos ? end : end - pos);
+        pos = end == std::string::npos ? contents.size() : end + 1;
+        const size_t first = line.find_first_not_of(" \t\r");
+        if (first == std::string::npos || line[first] == '#') continue;
+        const size_t last = line.find_last_not_of(" \t\r");
+        if (package == line.substr(first, last - first + 1)) return true;
+    }
+    return false;
+}
+
 // =========================================================================================
 // Implementation of VectorModule
 // =========================================================================================
@@ -234,6 +287,17 @@ void VectorModule::preAppSpecialize(zygisk::AppSpecializeArgs *args) {
     // Reset state for this new process fork.
     should_inject_ = false;
     is_manager_app_ = false;
+
+    // Excluded packages get zero injection: bail out before the IPC bridge
+    // (and with it any daemon contact) is initialized. postAppSpecialize
+    // then allows Zygisk to dlclose this library again.
+    {
+        lsplant::JUTFString nice_name_str(env_, args->nice_name);
+        if (IsExcludedProcess(api_, nice_name_str.get())) {
+            LOGI("Skipping '{}': package is on the exclusion list.", nice_name_str.get());
+            return;
+        }
+    }
 
     // --- Manager App Special Handling ---
     // We identify our manager app by a special UID and
