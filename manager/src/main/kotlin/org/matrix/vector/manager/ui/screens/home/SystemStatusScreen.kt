@@ -2,6 +2,7 @@ package org.matrix.vector.manager.ui.screens.home
 
 import android.os.Build
 import android.content.Context
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.Notifications
@@ -90,6 +92,7 @@ import org.matrix.vector.ui.theme.Mono
 fun SystemStatusScreen(
     onNavigateBack: () -> Unit,
     onOpenCrash: () -> Unit,
+    onOpenExclusions: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val status by viewModel.status.collectAsStateWithLifecycle()
@@ -218,6 +221,9 @@ fun SystemStatusScreen(
                     enabled = daemonAlive,
                     onCheckedChange = viewModel::setStatusNotification,
                 )
+            }
+            item {
+                ExclusionEntryRow(onClick = onOpenExclusions)
             }
             item {
                 FrameworkToggle(
@@ -889,3 +895,38 @@ private fun FrameworkToggle(
     }
 }
 
+
+/**
+ * The way into the exclusion list, among the framework's own settings.
+ *
+ * A row rather than a switch: the setting is a list, and what this screen owes the reader is
+ * knowing it exists and what it is for. Unlike the toggles above it does not need the daemon —
+ * the list is a file in the module directory, read through root — so it stays live either way.
+ */
+@Composable
+private fun ExclusionEntryRow(onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier =
+            Modifier.fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Rounded.Block,
+            contentDescription = null,
+            tint = colors.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.exclusion_title), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.exclusion_entry_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+    }
+}
