@@ -441,4 +441,10 @@
     <string name="exclusion_retry">Retry</string>
     <string name="exclusion_saved">Saved. Reboot for it to take effect.</string>
     <string name="exclusion_root_failed">Could not read or write the exclusion list. Allow root access for Vector in your root manager, then try again.</string>
+
+    <string name="exclusion_notice_title">Exclusion alone is not enough</string>
+    <string name="exclusion_notice_body">Excluding an app stops Vector entering it, but module mounts stay visible to it. For the hiding to actually work, install Shamiko as well, add the app to Magisk\'s DenyList, and keep Enforce DenyList OFF — Shamiko does the hiding, the list only names who to hide from. Then reboot.</string>
+    <string name="exclusion_notice_shamiko_link">Get Shamiko (official releases)</string>
+    <string name="exclusion_notice_dont_show_again">Don\'t show again</string>
+    <string name="exclusion_notice_ok">Got it</string>
 </resources>

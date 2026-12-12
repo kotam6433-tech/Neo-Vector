@@ -427,4 +427,10 @@
     <string name="exclusion_retry">再試行</string>
     <string name="exclusion_saved">保存しました。再起動すると有効になります。</string>
     <string name="exclusion_root_failed">除外リストを読み書きできませんでした。root マネージャーで Vector に root 権限を許可してから、もう一度お試しください。</string>
+
+    <string name="exclusion_notice_title">除外だけでは足りません</string>
+    <string name="exclusion_notice_body">アプリを除外すると Vector は入らなくなりますが、モジュールのマウントは見えたままです。隠蔽を実際に効かせるには、Shamiko も導入し、アプリを Magisk の DenyList に追加して、Enforce DenyList は OFF のままにしてください。隠すのは Shamiko で、リストは「誰から隠すか」を指定するだけです。その後、再起動してください。</string>
+    <string name="exclusion_notice_shamiko_link">Shamiko を入手（公式リリース）</string>
+    <string name="exclusion_notice_dont_show_again">次回から表示しない</string>
+    <string name="exclusion_notice_ok">了解</string>
 </resources>

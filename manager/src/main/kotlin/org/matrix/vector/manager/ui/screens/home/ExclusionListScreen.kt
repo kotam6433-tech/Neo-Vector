@@ -1,5 +1,8 @@
 package org.matrix.vector.manager.ui.screens.home
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +24,7 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -42,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,6 +77,16 @@ fun ExclusionListScreen(onNavigateBack: () -> Unit) {
     var packages by remember { mutableStateOf<List<String>?>(null) }
     var loadFailed by remember { mutableStateOf(false) }
     var showPicker by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    // Shown on arrival until the reader says not to: exclusion alone does not hide anything, and
+    // someone who stops at this screen has done half the job while believing it finished.
+    var showNotice by remember {
+        mutableStateOf(
+            !context
+                .getSharedPreferences(NOTICE_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(NOTICE_DISMISSED, false)
+        )
+    }
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMessage = stringResource(R.string.exclusion_saved)
@@ -193,6 +208,21 @@ fun ExclusionListScreen(onNavigateBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (showNotice) {
+        ExclusionNoticeDialog(
+            onDismiss = { dontShowAgain ->
+                if (dontShowAgain) {
+                    context
+                        .getSharedPreferences(NOTICE_PREFS, Context.MODE_PRIVATE)
+                        .edit()
+                        .putBoolean(NOTICE_DISMISSED, true)
+                        .apply()
+                }
+                showNotice = false
+            }
+        )
     }
 
     if (showPicker) {
@@ -348,3 +378,68 @@ private fun PickerRow(title: String, subtitle: String, onClick: () -> Unit) {
         )
     }
 }
+
+/**
+ * Why this list alone is not enough, said once up front.
+ *
+ * Verified on device: an excluded app still sees module mounts, so Brawl Stars kept terminating
+ * until it was also on Magisk's DenyList with Shamiko hiding it (Enforce DenyList off — Shamiko
+ * does the hiding, the list only names who to hide from). The dialog carries the official Shamiko
+ * releases link so the missing half is one tap away, and a "don't show again" for readers who
+ * have already done it.
+ */
+@Composable
+private fun ExclusionNoticeDialog(onDismiss: (dontShowAgain: Boolean) -> Unit) {
+    val context = LocalContext.current
+    var dontShowAgain by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = { onDismiss(dontShowAgain) },
+        title = { Text(stringResource(R.string.exclusion_notice_title)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(R.string.exclusion_notice_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(8.dp))
+                TextButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(SHAMIKO_RELEASES_URL))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.exclusion_notice_shamiko_link))
+                }
+                Row(
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .clickable { dontShowAgain = !dontShowAgain }
+                            .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = dontShowAgain, onCheckedChange = { dontShowAgain = it })
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.exclusion_notice_dont_show_again),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(dontShowAgain) }) {
+                Text(stringResource(R.string.exclusion_notice_ok))
+            }
+        },
+    )
+}
+
+private const val NOTICE_PREFS = "exclusion_notice"
+private const val NOTICE_DISMISSED = "dismissed"
+
+/** Shamiko is distributed from the LSPosed team's site repository releases. */
+private const val SHAMIKO_RELEASES_URL = "https://github.com/LSPosed/LSPosed.github.io/releases"
