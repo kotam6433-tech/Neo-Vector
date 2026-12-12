@@ -411,4 +411,20 @@
     <string name="action_install_other_user_prompt_app">このアプリをインストールするユーザーを選択してください。</string>
     <string name="action_installed_other_user">%1$s にインストールしました。</string>
     <string name="action_install_other_user_failed">%1$s にインストールできませんでした。</string>
+
+    <!-- Exclusion list: apps Vector must not enter at all -->
+    <string name="exclusion_title">除外リスト</string>
+    <string name="exclusion_entry_summary">検出して終了してしまうアプリ向けに、Vector が一切注入しないアプリを指定します。</string>
+    <string name="exclusion_summary">除外したアプリには Vector が一切注入されません。デーモンと通信する前に引き返すため、プロセスに通常の痕跡が残りません。</string>
+    <string name="exclusion_note">変更は再起動後に有効になります。除外したアプリは Magisk の DenyList にも追加してください。Vector が入らなくてもモジュールのマウントは見えたままで、それを隠すのは Shamiko の役割です。</string>
+    <string name="exclusion_always">常に除外</string>
+    <string name="exclusion_empty">他に除外されているアプリはまだありません。+ をタップして追加してください。</string>
+    <string name="exclusion_add">除外するアプリを追加</string>
+    <string name="exclusion_add_manual">このパッケージ名を追加</string>
+    <string name="exclusion_remove">除外リストから削除</string>
+    <string name="exclusion_search_hint">アプリを検索、またはパッケージ名を入力</string>
+    <string name="exclusion_cancel">キャンセル</string>
+    <string name="exclusion_retry">再試行</string>
+    <string name="exclusion_saved">保存しました。再起動すると有効になります。</string>
+    <string name="exclusion_root_failed">除外リストを読み書きできませんでした。root マネージャーで Vector に root 権限を許可してから、もう一度お試しください。</string>
 </resources>

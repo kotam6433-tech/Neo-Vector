@@ -476,4 +476,20 @@
     <string name="action_install_other_user_prompt_app">اختر المستخدم الذي تريد تثبيت هذا التطبيق له.</string>
     <string name="action_installed_other_user">تم التثبيت لـ %1$s.</string>
     <string name="action_install_other_user_failed">تعذّر التثبيت لـ %1$s.</string>
+
+    <!-- Exclusion list: apps Vector must not enter at all -->
+    <string name="exclusion_title">Exclusion list</string>
+    <string name="exclusion_entry_summary">Apps Vector never injects into, for apps that detect it and terminate.</string>
+    <string name="exclusion_summary">Excluded apps receive zero Vector injection: Vector turns away before contacting its daemon, so none of the usual traces are left in the process.</string>
+    <string name="exclusion_note">Changes take effect after a reboot. Also add excluded apps to Magisk\'s DenyList — module mounts stay visible to them even when Vector never enters, and hiding those is Shamiko\'s job.</string>
+    <string name="exclusion_always">Always excluded</string>
+    <string name="exclusion_empty">No other apps are excluded yet. Tap + to add one.</string>
+    <string name="exclusion_add">Add excluded app</string>
+    <string name="exclusion_add_manual">Add this package name</string>
+    <string name="exclusion_remove">Remove from exclusion list</string>
+    <string name="exclusion_search_hint">Search apps or type a package name</string>
+    <string name="exclusion_cancel">Cancel</string>
+    <string name="exclusion_retry">Retry</string>
+    <string name="exclusion_saved">Saved. Reboot for it to take effect.</string>
+    <string name="exclusion_root_failed">Could not read or write the exclusion list. Allow root access for Vector in your root manager, then try again.</string>
 </resources>

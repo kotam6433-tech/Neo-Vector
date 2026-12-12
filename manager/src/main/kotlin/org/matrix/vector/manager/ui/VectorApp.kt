@@ -27,6 +27,7 @@ import org.matrix.vector.manager.di.ServiceLocator
 import org.matrix.vector.manager.ui.navigation.Canary
 import org.matrix.vector.manager.ui.navigation.CrashTrace
 import org.matrix.vector.manager.ui.navigation.DeepLink
+import org.matrix.vector.manager.ui.navigation.ExclusionList
 import org.matrix.vector.manager.ui.navigation.FrameworkUpdate
 import org.matrix.vector.manager.ui.navigation.LogTrace
 import org.matrix.vector.manager.ui.navigation.Scope
@@ -40,6 +41,7 @@ import org.matrix.vector.manager.ui.navigation.VectorNavPanelStore
 import org.matrix.vector.manager.ui.navigation.Web
 import org.matrix.vector.manager.ui.screens.canary.CanaryScreen
 import org.matrix.vector.manager.ui.screens.home.CrashTraceScreen
+import org.matrix.vector.manager.ui.screens.home.ExclusionListScreen
 import org.matrix.vector.manager.ui.screens.home.HomeScreen
 import org.matrix.vector.manager.ui.screens.home.SystemStatusScreen
 import org.matrix.vector.manager.ui.screens.modules.ModulesScreen
@@ -246,9 +248,11 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
         SystemStatusScreen(
             onNavigateBack = { navigator.back() },
             onOpenCrash = { navigator.go(CrashTrace) },
+            onOpenExclusions = { navigator.go(ExclusionList) },
         )
     }
     entry<CrashTrace> { CrashTraceScreen(onNavigateBack = { navigator.back() }) }
+    entry<ExclusionList> { ExclusionListScreen(onNavigateBack = { navigator.back() }) }
     entry<LogTrace> { route ->
         LogTraceScreen(text = route.text, onNavigateBack = { navigator.back() })
     }

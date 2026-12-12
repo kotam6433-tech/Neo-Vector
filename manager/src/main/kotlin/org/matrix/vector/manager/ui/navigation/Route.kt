@@ -50,6 +50,9 @@ sealed interface TopLevelRoute : Route {
 
 @Serializable data object SystemStatus : Route
 
+/** Apps Vector must not enter at all, as opposed to apps no module is scoped to. */
+@Serializable data object ExclusionList : Route
+
 /**
  * The newest recorded crash, frame by frame.
  *
