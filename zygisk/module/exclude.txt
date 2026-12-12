@@ -1,0 +1,5 @@
+# Packages listed here (one per line) receive zero Vector injection.
+# Matching is against the package part of the process name, so an entry
+# also covers that app's ":remote" style subprocesses.
+# com.supercell.brawlstars is always excluded, even if removed from here.
+com.supercell.brawlstars
